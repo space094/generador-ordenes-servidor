@@ -18,6 +18,26 @@ Es la versión independiente de Google de un generador que nació en **Google Ap
 
 Corresponde a la **etapa 1** de la versión Apps Script: la orden se llena solo con los datos del aviso y de la visita.
 
+## Capturas
+
+Imágenes generadas desde la aplicación en ejecución, con los locales ficticios de `datos/locales_ficticios.csv`.
+
+**Nueva orden.** Se pegan tres avisos; la vista previa advierte que un local no está en la base y luego se crean las órdenes con su correlativo.
+
+<img src="docs/img/nueva-orden.png" alt="Pestaña Nueva orden con la vista previa de tres avisos y las órdenes creadas" width="700">
+
+**Completar orden.** Después de la visita se agregan horario, técnicos, trabajo y materiales.
+
+<img src="docs/img/completar-orden.png" alt="Pestaña Completar orden con los datos de la visita" width="700">
+
+**Historial.** Últimas órdenes con su estado y enlace al Excel.
+
+<img src="docs/img/historial.png" alt="Pestaña Historial con tres órdenes" width="700">
+
+**Orden generada.** El Excel que se descarga, sobre la plantilla genérica incluida.
+
+<img src="docs/img/orden-excel.png" alt="Orden de trabajo en Excel llenada con los datos del aviso y de la visita" width="700">
+
 ## Arquitectura
 
 ```mermaid
