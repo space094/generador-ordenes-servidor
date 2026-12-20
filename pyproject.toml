@@ -1,0 +1,20 @@
+[project]
+name = "generador-ordenes-servidor"
+version = "0.1.0"
+description = "Generador de órdenes de trabajo de servicio: versión servidor con FastAPI"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # Depends()/File() en los argumentos es el estilo normal de FastAPI
+
+[tool.ruff.lint.per-file-ignores]
+"app/gemini.py" = ["E501"]  # el texto del prompt va en líneas largas a propósito
+"tests/*" = ["E501"]

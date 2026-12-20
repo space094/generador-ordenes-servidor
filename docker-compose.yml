@@ -1,0 +1,82 @@
+# Uso:
+#   docker compose up -d                      -> app en http://localhost:8000
+#   docker compose --profile publico up -d    -> además Caddy con HTTPS en tu dominio
+#   docker compose --profile tunel up -d      -> además Cloudflare Tunnel (sin abrir puertos)
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: generador
+      POSTGRES_USER: generador
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U generador -d generador"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://generador:${POSTGRES_PASSWORD}@db:5432/generador
+      PLANTILLA_PATH: /app/datos/plantilla_orden.xlsx
+    volumes:
+      - datos_app:/app/datos
+    ports:
+      - "127.0.0.1:8000:8000"   # solo desde el mismo equipo; afuera se publica con Caddy o el túnel
+    depends_on:
+      db:
+        condition: service_healthy
+
+  respaldo:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: generador
+      PGDATABASE: generador
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DIAS_RESPALDO: ${DIAS_RESPALDO:-14}
+    volumes:
+      - ./respaldos:/respaldos
+      - ./scripts/respaldo.sh:/respaldo.sh:ro
+    entrypoint: ["/bin/sh", "/respaldo.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["publico"]
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+    depends_on:
+      - app
+
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+
+volumes:
+  datos_db:
+  datos_app:
+  caddy_datos:

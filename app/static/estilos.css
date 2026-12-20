@@ -1,0 +1,25 @@
+:root { --azul: #1f4e78; --gris: #f3f5f8; --borde: #cfd6df; --rojo: #b42318; --verde: #067647; --ambar: #b54708; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--gris); color: #1d2939; }
+.barra { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; background: var(--azul); color: #fff; }
+.barra form { margin: 0; display: flex; gap: .5rem; align-items: center; }
+.caja { max-width: 760px; margin: 1rem auto; background: #fff; padding: 1.2rem; border-radius: 10px; border: 1px solid var(--borde); }
+.angosta { max-width: 360px; margin-top: 4rem; }
+label { display: block; margin: .8rem 0 .3rem; font-weight: 600; font-size: .9rem; }
+input, textarea, select { width: 100%; padding: .55rem; border: 1px solid var(--borde); border-radius: 6px; font: inherit; }
+button { margin-top: 1rem; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: var(--azul); color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+button.secundario { margin: 0; background: transparent; border: 1px solid #fff; padding: .3rem .7rem; }
+.pestanas { display: flex; gap: .4rem; border-bottom: 1px solid var(--borde); margin-bottom: .5rem; }
+.pestana { margin: 0; background: transparent; color: var(--azul); border-radius: 6px 6px 0 0; }
+.pestana.activa { background: var(--azul); color: #fff; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
+.tarjeta { border: 1px solid var(--borde); border-radius: 8px; padding: .8rem; margin-top: 1rem; }
+.tarjeta h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.tarjeta dl { display: grid; grid-template-columns: 7rem 1fr; gap: .2rem .6rem; margin: 0; font-size: .9rem; }
+.tarjeta dt { color: #667085; }
+.aviso { color: var(--ambar); font-size: .88rem; margin: .3rem 0 0; }
+.error { color: var(--rojo); }
+.ok { color: var(--verde); }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--borde); }

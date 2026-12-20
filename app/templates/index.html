@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<header class="barra">
+  <strong>Generador de órdenes</strong>
+  <form method="post" action="/logout"><span>{{ usuario }}</span> <button class="secundario">Salir</button></form>
+</header>
+<main class="caja">
+  <nav class="pestanas">
+    <button class="pestana activa" data-vista="nueva">Nueva orden</button>
+    <button class="pestana" data-vista="completar">Completar orden</button>
+    <button class="pestana" data-vista="historial">Historial</button>
+  </nav>
+
+  <section id="nueva" class="vista">
+    {% if con_gemini %}
+    <label for="foto">Foto o captura del aviso</label>
+    <input type="file" id="foto" accept="image/*">
+    {% endif %}
+    <label for="texto">Texto del aviso</label>
+    <textarea id="texto" rows="10" placeholder="Pega aquí el texto del aviso (uno o varios)"></textarea>
+    <button id="btnRevisar">Revisar</button>
+    <div id="vistaPrevia"></div>
+    <button id="btnCrear" hidden>Crear órdenes</button>
+    <div id="resultados"></div>
+  </section>
+
+  <section id="completar" class="vista" hidden>
+    <label for="ticketC">N° de ticket</label>
+    <input id="ticketC" inputmode="numeric">
+    <div class="grilla">
+      <div><label for="horaEntrada">Hora de entrada</label><input id="horaEntrada" type="time"></div>
+      <div><label for="horaSalida">Hora de salida</label><input id="horaSalida" type="time"></div>
+      <div><label for="fechaInicio">Fecha de inicio</label><input id="fechaInicio" type="date"></div>
+      <div><label for="fechaTermino">Fecha de término</label><input id="fechaTermino" type="date"></div>
+      <div><label for="tecnicos">Técnicos</label><input id="tecnicos" type="number" min="0" max="2"></div>
+      <div><label for="turno">Turno</label>
+        <select id="turno"><option value="">Sin cambio</option><option>DIURNO</option><option>NOCTURNO</option></select></div>
+    </div>
+    <label for="resumen">Resumen del trabajo</label>
+    <textarea id="resumen" rows="3"></textarea>
+    <label for="materiales">Materiales (uno por línea, por ejemplo "Perno anclaje x 8")</label>
+    <textarea id="materiales" rows="3"></textarea>
+    <button id="btnGuardar">Guardar datos</button>
+    <div id="resultadoCompletar"></div>
+  </section>
+
+  <section id="historial" class="vista" hidden>
+    <table><thead><tr><th>Correlativo</th><th>Ticket</th><th>Local</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="filasHistorial"></tbody></table>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+{% endblock %}
