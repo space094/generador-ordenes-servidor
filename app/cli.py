@@ -2,6 +2,7 @@
 
 python -m app.cli crear-usuario NOMBRE
 python -m app.cli cargar-locales archivo.csv
+python -m app.cli cargar-catalogo archivo.csv
 python -m app.cli crear-plantilla [destino.xlsx]
 """
 
@@ -15,7 +16,7 @@ from .auth import crear_usuario
 from .config import Config
 from .db import Base, crear_fabrica_sesiones, crear_motor
 from .plantilla import crear_plantilla
-from .semillas import cargar_locales
+from .semillas import cargar_catalogo, cargar_locales
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -25,6 +26,8 @@ def main(argv: list[str] | None = None) -> None:
     p_usuario.add_argument("nombre")
     p_locales = sub.add_parser("cargar-locales")
     p_locales.add_argument("archivo", type=Path)
+    p_catalogo = sub.add_parser("cargar-catalogo")
+    p_catalogo.add_argument("archivo", type=Path)
     p_plantilla = sub.add_parser("crear-plantilla")
     p_plantilla.add_argument("destino", type=Path, nargs="?")
     args = parser.parse_args(argv)
@@ -45,6 +48,8 @@ def main(argv: list[str] | None = None) -> None:
             print("Usuario creado:", args.nombre)
         elif args.orden == "cargar-locales":
             print("Locales cargados:", cargar_locales(s, args.archivo))
+        elif args.orden == "cargar-catalogo":
+            print("Ítems del catálogo cargados:", cargar_catalogo(s, args.archivo))
 
 
 if __name__ == "__main__":

@@ -21,8 +21,12 @@ MAX_MOTIVO = 220  # caracteres que caben en la celda del motivo
 
 
 def normalizar_id(valor: object) -> str:
-    """'0042 ' -> '42'. Sirve para comparar tickets y números de local."""
+    """'0042 ' -> '42' y '7000 0001' -> '70000001'. Sirve para comparar tickets y
+    números de local. Si el valor solo tiene dígitos, espacios, puntos y guiones,
+    se quitan los separadores (misma regla que la app de levantamiento)."""
     texto = "" if valor is None else str(valor).strip()
+    if re.fullmatch(r"[\d\s.\-]+", texto):
+        texto = re.sub(r"[\s.\-]", "", texto)
     return re.sub(r"^0+(?=\d)", "", texto)
 
 

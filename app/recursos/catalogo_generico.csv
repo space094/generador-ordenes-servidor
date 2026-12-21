@@ -1,0 +1,28 @@
+item,grupo,equipo,unidad
+"Ajuste de partes y piezas, limpieza",Servicio,Puerta automática,CU
+Reseteo de operador electrónico,Servicio,Puerta automática,CU
+Montaje de hojas descarriladas,Servicio,Puerta automática,CU
+Calibración de sensores,Servicio,Portillón automático,CU
+Juego de patín y pivote,Deslizamiento,Puerta automática,CU
+Guía de piso,Deslizamiento,Puerta automática,CU
+Cristal laminado (a medida),Vidrios,Puerta automática,CU
+Acrílico (a medida),Vidrios,Puerta automática,CU
+Sensor radar,Sensores,Puerta automática,CU
+Sensor fotocélula,Sensores,Puerta automática,CU
+Sensor óptico,Sensores,Portillón automático,CU
+Motor de tracción,Electrónica y motor,Puerta automática,CU
+Tarjeta de control,Electrónica y motor,Puerta automática,CU
+Selector de funciones,Electrónica y motor,Puerta automática,CU
+Fuente de poder,Electrónica y motor,Portillón automático,UN
+Encoder,Electrónica y motor,Portillón automático,UN
+Batería de respaldo,Electrónica y motor,Portillón automático,CU
+Correa de tracción,Tracción,Portillón automático,CU
+Polea de tracción,Tracción,Puerta automática,CU
+Carro de tracción,Tracción,Puerta automática,CU
+Felpa,Sellos,Puerta automática,CU
+Burlete perimetral,Sellos,Puerta automática,UN
+Paleta de portillón,Portillón,Portillón manual,UN
+Eje de paleta,Portillón,Portillón automático,CU
+Quicio hidráulico,Portillón,Portillón hidráulico,CU
+Pernos de anclaje,Estructura,Portillón manual,CU
+Reparación de estructura en soldadura,Estructura,Portillón manual,CU

@@ -7,3 +7,4 @@ __pycache__/
 datos/*.db
 datos/plantilla_orden.xlsx
 respaldos/
+datos/fotos/

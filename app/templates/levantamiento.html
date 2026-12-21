@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Levantamiento técnico</title>
+  <link rel="stylesheet" href="/static/levantamiento.css">
+</head>
+<body>
+<header>
+  <div class="fila-titulo">
+    <h1>Levantamiento técnico</h1>
+    <a class="inicio" href="/">Inicio</a>
+  </div>
+  <div class="sub" id="subtitulo">Protocolo de casos · meta 15 min</div>
+  <div class="barra"><div id="progreso"></div></div>
+</header>
+
+<main id="app"></main>
+
+<div id="aviso" class="alerta oculto"></div>
+
+<div class="pie" id="pie">
+  <div class="dentro">
+    <button class="btn nuevo" id="btnNuevo" type="button">Nuevo</button>
+    <button class="btn pri" id="btnGuardar" type="button">Guardar caso</button>
+  </div>
+</div>
+
+<input type="file" id="selectorFoto" accept="image/*" capture="environment" class="oculto">
+<script src="/static/levantamiento.js"></script>
+</body>
+</html>

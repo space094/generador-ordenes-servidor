@@ -28,6 +28,8 @@ class Config:
     admin_usuario: str
     admin_clave: str
     cookie_segura: bool
+    fotos_path: Path = RAIZ / "datos" / "fotos"
+    ticket_prefijo: str = ""
 
     @classmethod
     def desde_entorno(cls) -> Config:
@@ -41,4 +43,6 @@ class Config:
             admin_usuario=os.getenv("ADMIN_USUARIO", ""),
             admin_clave=os.getenv("ADMIN_CLAVE", ""),
             cookie_segura=_bool("COOKIE_SEGURA", False),
+            fotos_path=Path(os.getenv("FOTOS_PATH", str(RAIZ / "datos" / "fotos"))),
+            ticket_prefijo=os.getenv("TICKET_PREFIJO", "").strip(),
         )

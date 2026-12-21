@@ -1,17 +1,25 @@
 {% extends "base.html" %}
+{% block titulo %}Sistema de casos{% endblock %}
 {% block cuerpo %}
 <header class="barra">
-  <strong>Generador de órdenes</strong>
+  <strong>Sistema de casos</strong>
   <form method="post" action="/logout"><span>{{ usuario }}</span> <button class="secundario">Salir</button></form>
 </header>
 <main class="caja">
-  <nav class="pestanas">
-    <button class="pestana activa" data-vista="nueva">Nueva orden</button>
-    <button class="pestana" data-vista="completar">Completar orden</button>
-    <button class="pestana" data-vista="historial">Historial</button>
-  </nav>
+  <a id="btnInicio" class="volver" href="#" hidden>Volver al inicio</a>
+  <h1 id="titulo">Sistema de casos</h1>
 
-  <section id="nueva" class="vista">
+  <section id="inicio" class="vista">
+    <nav class="menu">
+      <a href="#nueva">Nueva orden<small>Llegó el aviso: crear la orden inicial</small></a>
+      <a href="/levantamiento">Levantamiento<small>La dupla registra la visita en terreno, con fotos</small></a>
+      <a href="#completar">Hoja final<small>La oficina completa la orden para ejecutar</small></a>
+      <a href="#seguimiento">Seguimiento<small>En qué paso va cada ticket</small></a>
+    </nav>
+    <p class="enlace-chico"><a href="#historial">Historial de órdenes</a></p>
+  </section>
+
+  <section id="nueva" class="vista" hidden>
     {% if con_gemini %}
     <label for="foto">Foto o captura del aviso</label>
     <input type="file" id="foto" accept="image/*">
@@ -42,6 +50,27 @@
     <textarea id="materiales" rows="3"></textarea>
     <button id="btnGuardar">Guardar datos</button>
     <div id="resultadoCompletar"></div>
+  </section>
+
+  <section id="seguimiento" class="vista" hidden>
+    <label for="filtroS">Buscar por ticket o local (vacío = casos abiertos)</label>
+    <div class="buscar">
+      <input id="filtroS">
+      <button id="btnBuscarS">Buscar</button>
+    </div>
+    <p id="totalS" class="dato"></p>
+    <div id="listaS"></div>
+    <h2 class="grupo">Registrar etapa</h2>
+    <label for="ticketS">N° de ticket</label>
+    <input id="ticketS" inputmode="numeric">
+    <label for="etapaS">Etapa</label>
+    <select id="etapaS">
+      {% for etapa in etapas %}<option>{{ etapa }}</option>{% endfor %}
+    </select>
+    <label for="notaS">Nota (opcional)</label>
+    <textarea id="notaS" rows="2" maxlength="500"></textarea>
+    <button id="btnEtapa">Registrar etapa</button>
+    <div id="resS"></div>
   </section>
 
   <section id="historial" class="vista" hidden>
