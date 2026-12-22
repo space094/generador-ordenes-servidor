@@ -31,14 +31,22 @@ async function conBoton(boton, tarea) {
   try { await tarea(); } finally { boton.disabled = false; }
 }
 
-// ---------------------------------------------------------------- pestañas
-document.querySelectorAll(".pestana").forEach((b) =>
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".pestana").forEach((x) => x.classList.toggle("activa", x === b));
-    document.querySelectorAll(".vista").forEach((v) => (v.hidden = v.id !== b.dataset.vista));
-    if (b.dataset.vista === "historial") cargarHistorial();
-  })
-);
+// ------------------------------------------------------- menú de inicio
+const TITULOS = {
+  inicio: "Sistema de casos", nueva: "Nueva orden", completar: "Hoja final",
+  seguimiento: "Seguimiento", historial: "Historial de órdenes",
+};
+
+function mostrarVista() {
+  const vista = TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : "inicio";
+  document.querySelectorAll(".vista").forEach((v) => (v.hidden = v.id !== vista));
+  $("titulo").textContent = TITULOS[vista];
+  $("btnInicio").hidden = vista === "inicio";
+  window.scrollTo(0, 0);
+  if (vista === "historial") cargarHistorial();
+  if (vista === "seguimiento") cargarSeguimiento();
+}
+window.addEventListener("hashchange", mostrarVista);
 
 // ------------------------------------------------------------ nueva orden
 const foto = $("foto");
@@ -129,6 +137,7 @@ $("btnGuardar").addEventListener("click", (e) => conBoton(e.target, async () => 
     salida.replaceChildren(el("p", { className: "ok" },
       `Orden ${r.correlativo}: ${r.cambios.join(", ")}. `,
       el("a", { href: `/api/ordenes/${r.id}/excel`, textContent: "Descargar Excel" })));
+    botonEtapa(salida, r.ticket, "Hoja final lista");
   } catch (err) {
     mostrarError(salida, err);
   }
@@ -148,3 +157,91 @@ async function cargarHistorial() {
     cuerpo.replaceChildren(el("tr", {}, el("td", { colSpan: 5, className: "error", textContent: err.message })));
   }
 }
+
+// -------------------------------------------------------------- seguimiento
+function dato(padre, etiqueta, valor) {
+  if (!valor) return;
+  padre.append(el("p", { className: "dato" }, el("b", { textContent: etiqueta + ": " }), valor));
+}
+
+function botonEtapa(padre, ticket, etapa) {
+  const b = el("button", { className: "chico secundario-claro", textContent: "Anotar: " + etapa });
+  b.addEventListener("click", () => conBoton(b, async () => {
+    try {
+      const r = await postJson("/api/seguimiento", { ticket, etapa, nota: "" });
+      if (!r) return;
+      b.hidden = true;
+      padre.append(el("p", { className: "nota" }, `Anotado: ${r.caso.etapa}. Siguiente paso: ${r.caso.siguiente}`));
+      if (r.aviso) padre.append(el("p", { className: "aviso", textContent: r.aviso }));
+    } catch (err) {
+      padre.append(el("p", { className: "error", textContent: err.message }));
+    }
+  }));
+  padre.append(b);
+}
+
+function tarjetaCaso(c) {
+  const t = el("h3", { textContent: `Ticket ${c.ticket} · ${c.prioridad || "sin prioridad"}` });
+  if (c.emergencia && !c.cerrado) t.className = "urgente";
+  const card = el("div", { className: "tarjeta" + (c.cerrado ? " cerrado" : "") }, t);
+  dato(card, "Local", c.local);
+  dato(card, "Aviso", c.fecha_aviso);
+  dato(card, "Etapa", c.etapa + (c.fecha_etapa ? ` (${c.fecha_etapa})` : "") +
+    (c.origen === "App de levantamiento" ? " · según la app" : ""));
+  card.append(el("p", { className: "paso", textContent: (c.cerrado ? "" : "Siguiente paso: ") + c.siguiente }));
+  if (c.historial.length) card.append(el("p", { className: "hist", textContent: c.historial.join("\n") }));
+  const enlaces = el("p", { className: "dato" },
+    el("a", { href: `/api/ordenes/${c.orden_id}/excel`, textContent: "Orden " + c.correlativo }));
+  c.levantamientos.forEach((l) => enlaces.append(" · ",
+    el("a", { href: `/levantamientos/${l.id}`, textContent: "Levantamiento " + l.id_caso })));
+  card.append(enlaces);
+  if (!c.cerrado) {
+    const b = el("button", { className: "chico", textContent: "Registrar etapa" });
+    b.addEventListener("click", () => {
+      $("ticketS").value = c.ticket;
+      if (c.sugerida) $("etapaS").value = c.sugerida;
+      $("resS").replaceChildren();
+      $("ticketS").scrollIntoView({ behavior: "smooth" });
+    });
+    card.append(b);
+  }
+  return card;
+}
+
+async function cargarSeguimiento() {
+  const lista = $("listaS");
+  $("totalS").textContent = "Cargando…";
+  lista.replaceChildren();
+  try {
+    const r = await api("/api/seguimiento?filtro=" + encodeURIComponent($("filtroS").value.trim()));
+    if (!r) return;
+    $("totalS").textContent = `${r.abiertos} abierto(s) de ${r.total} mostrado(s)` +
+      (r.total > r.casos.length ? ` (se ven los primeros ${r.casos.length})` : "");
+    lista.replaceChildren(...(r.casos.length ? r.casos.map(tarjetaCaso)
+      : [el("p", { className: "dato", textContent: "No hay casos para mostrar." })]));
+  } catch (err) {
+    $("totalS").textContent = "";
+    mostrarError(lista, err);
+  }
+}
+
+$("btnBuscarS").addEventListener("click", cargarSeguimiento);
+$("filtroS").addEventListener("keydown", (e) => { if (e.key === "Enter") cargarSeguimiento(); });
+
+$("btnEtapa").addEventListener("click", (e) => conBoton(e.target, async () => {
+  const res = $("resS");
+  const ticket = $("ticketS").value.trim();
+  if (!ticket) return mostrarError(res, new Error("Escribe el N° de ticket."));
+  try {
+    const r = await postJson("/api/seguimiento", { ticket, etapa: $("etapaS").value, nota: $("notaS").value });
+    if (!r) return;
+    res.replaceChildren(tarjetaCaso(r.caso));
+    if (r.aviso) res.append(el("p", { className: "aviso", textContent: r.aviso }));
+    $("notaS").value = "";
+    cargarSeguimiento();
+  } catch (err) {
+    mostrarError(res, err);
+  }
+}));
+
+mostrarVista();

@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import plantilla
+from . import plantilla, seguimiento
 from .models import Local, Solicitud
 from .parser import Aviso, clave, normalizar_id, parsear_avisos, parsear_material, parsear_observaciones
 
@@ -189,6 +189,7 @@ def crear_ordenes(
         except ErrorGenerador as err:
             resultados.append({"ticket": aviso.ticket, "error": str(err)})
             continue
+        seguimiento.anotar_aviso_recibido(sesion, orden.ticket, orden.prioridad, orden.correlativo, usuario)
         resultados.append(
             {
                 "ticket": orden.ticket,

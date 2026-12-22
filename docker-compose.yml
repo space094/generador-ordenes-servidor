@@ -26,6 +26,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://generador:${POSTGRES_PASSWORD}@db:5432/generador
       PLANTILLA_PATH: /app/datos/plantilla_orden.xlsx
+      FOTOS_PATH: /app/datos/fotos
     volumes:
       - datos_app:/app/datos
     ports:
@@ -46,6 +47,7 @@ services:
     volumes:
       - ./respaldos:/respaldos
       - ./scripts/respaldo.sh:/respaldo.sh:ro
+      - datos_app:/datos_app:ro   # para copiar las fotos de los levantamientos
     entrypoint: ["/bin/sh", "/respaldo.sh"]
     depends_on:
       db:

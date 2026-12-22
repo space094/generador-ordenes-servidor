@@ -8,3 +8,4 @@ respaldos
 tests
 datos/*.db
 datos/plantilla_orden.xlsx
+datos/fotos

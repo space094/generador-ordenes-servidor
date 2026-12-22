@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Levantamiento {{ lev.id_caso }}{% endblock %}
+{% block cuerpo %}
+<header class="barra">
+  <strong>Sistema de casos</strong>
+  <form method="post" action="/logout"><span>{{ usuario }}</span> <button class="secundario">Salir</button></form>
+</header>
+<main class="caja">
+  <a class="volver" href="/#seguimiento">Volver a Seguimiento</a>
+  <h1>Levantamiento {{ lev.id_caso }} · ticket {{ lev.ticket }}</h1>
+  <p><a href="/api/levantamientos/{{ lev.id }}/excel">Descargar la hoja del caso (Excel)</a></p>
+  <dl class="detalle">
+    {% for campo, valor in detalle %}<dt>{{ campo }}</dt><dd>{{ valor }}</dd>{% endfor %}
+  </dl>
+  <h2 class="grupo">Fotos</h2>
+  <div class="fotos">
+    {% for foto in lev.fotos %}
+    <figure>
+      <a href="/api/fotos/{{ foto.id }}" target="_blank" rel="noopener"><img src="/api/fotos/{{ foto.id }}" alt="Foto {{ foto.n }}: {{ foto.descripcion }}" loading="lazy"></a>
+      <figcaption>{{ foto.n }}. {{ foto.descripcion }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

@@ -99,7 +99,18 @@ def test_tipo_corto():
     assert tipo_corto("") == ""
 
 
-@pytest.mark.parametrize("entrada,esperado", [("0042", "42"), (" 7 ", "7"), ("000", "0"), (None, "")])
+@pytest.mark.parametrize(
+    "entrada,esperado",
+    [
+        ("0042", "42"),
+        (" 7 ", "7"),
+        ("000", "0"),
+        (None, ""),
+        ("7000 0001", "70000001"),
+        ("7.000-0001", "70000001"),
+        ("AB-12", "AB-12"),
+    ],
+)
 def test_normalizar_id(entrada, esperado):
     assert normalizar_id(entrada) == esperado
 

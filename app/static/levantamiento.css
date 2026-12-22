@@ -1,0 +1,78 @@
+:root {
+    --azul: #1f4e8c; --azul-claro: #e8eef7; --texto: #1b1f24; --gris: #5f6b7a;
+    --borde: #d5dbe3; --fondo: #f4f6f9; --verde: #1e7d4f; --rojo: #b3261e; --ambar: #9a6200;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--fondo); color: var(--texto); font-size: 16px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--azul); color: #fff; padding: 10px 14px; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  header .sub { font-size: 12px; opacity: .85; }
+  .barra { height: 4px; background: rgba(255,255,255,.25); border-radius: 2px; margin-top: 8px; }
+  .barra > div { height: 100%; width: 0; background: #fff; border-radius: 2px; transition: width .2s; }
+  main { padding: 12px 12px 110px; max-width: 640px; margin: 0 auto; }
+  section.parte { background: #fff; border: 1px solid var(--borde); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  section.parte > h2 { margin: 0; padding: 10px 14px; font-size: 15px; background: var(--azul-claro); color: var(--azul); }
+  section.parte > h2 small { font-weight: 400; color: var(--gris); }
+  .nota { font-size: 13px; color: var(--gris); padding: 8px 14px 0; }
+  .preg { padding: 12px 14px; border-top: 1px solid #eef1f5; }
+  .preg:first-of-type { border-top: 0; }
+  .preg label.tit { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+  .preg label.tit .id { color: var(--azul); font-weight: 700; margin-right: 6px; }
+  .preg label.tit .ob { color: var(--rojo); }
+  .preg .ayuda { font-size: 12px; color: var(--gris); margin-top: 6px; }
+  .repuesto { border: 1px solid var(--borde); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .repuesto .num { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .op.paso { min-width: 44px; padding: 6px 0; font-size: 18px; }
+  .cant { font-weight: 700; min-width: 28px; text-align: center; }
+  .fila2 input { margin-top: 8px; }
+  .deorden { font-size: 11px; font-weight: 600; color: var(--verde); background: #e7f5ee; border-radius: 6px; padding: 2px 6px; margin-left: 6px; }
+  input[type=search] { width: 100%; font-size: 16px; padding: 11px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; }
+  .preg.falta { background: #fdf1f0; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .op { border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 20px;
+        padding: 10px 14px; font-size: 15px; min-height: 44px; cursor: pointer; }
+  .op.sel { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .op.no.sel { background: var(--rojo); border-color: var(--rojo); }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; font-size: 16px; padding: 11px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; }
+  textarea { min-height: 70px; resize: vertical; }
+  .extra { margin-top: 8px; }
+  .fila2 { display: flex; gap: 8px; }
+  .fila2 > * { flex: 1; }
+  .alerta { margin: 10px 14px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .alerta.roja { background: #fdecea; color: var(--rojo); }
+  .alerta.ambar { background: #fff4e0; color: var(--ambar); }
+  .alerta.verde { background: #e7f5ee; color: var(--verde); }
+  .propuesta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .chip { display: inline-block; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: var(--azul-claro); color: var(--azul); }
+  .decision { margin-top: 10px; border-left: 3px solid var(--azul); padding: 6px 10px; background: #fafbfd; font-size: 14px; }
+  .decision b { display: block; color: var(--azul); }
+  .decision p { margin: 4px 0; }
+  .foto { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed #e3e7ee; }
+  .foto:first-child { border-top: 0; }
+  .foto .mini { width: 72px; height: 72px; border-radius: 8px; background: #eef1f5 center/cover no-repeat;
+                border: 1px solid var(--borde); flex: none; display: flex; align-items: center; justify-content: center;
+                font-size: 26px; color: var(--gris); cursor: pointer; }
+  .foto .cuerpo { flex: 1; }
+  .foto .num { font-size: 12px; color: var(--gris); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .foto .quitar { border: 0; background: none; color: var(--rojo); font-size: 13px; padding: 0; cursor: pointer; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn.sec { background: var(--azul-claro); color: var(--azul); margin-top: 10px; }
+  .pie { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--borde);
+         padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+  .pie .dentro { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
+  .pie .btn.pri { background: var(--azul); color: #fff; flex: 2; }
+  .pie .btn.nuevo { background: var(--azul-claro); color: var(--azul); flex: 1; }
+  .pie .btn:disabled { opacity: .5; }
+  .oculto { display: none !important; }
+  #aviso { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 6; max-width: 616px; margin: 0 auto;
+           padding: 12px 14px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .listo { text-align: center; padding: 30px 16px; }
+  .listo .grande { font-size: 22px; font-weight: 700; color: var(--verde); margin: 8px 0; }
+  .listo a { color: var(--azul); }
+  .btn.enlace { text-decoration: none; text-align: center; margin-top: 10px; }
+  .btn.pri.enlace { background: var(--azul); color: #fff; margin-top: 16px; }
+header .fila-titulo { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+header a.inicio { color: #fff; font-size: 13px; text-decoration: none; border: 1px solid rgba(255,255,255,.6);
+  border-radius: 8px; padding: 4px 10px; }

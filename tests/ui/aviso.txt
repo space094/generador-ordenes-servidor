@@ -1,0 +1,11 @@
+N° de Orden Proveedor: 70000001
+Prioridad de la orden: Emergencia
+Motivo de la prioridad: Solicitudes - Equipamiento - Puertas Automáticas
+Nombre Proveedor: Proveedor Demo
+Contacto: Persona Ficticia
+Teléfono: 900000000
+N° Local: 0101
+Nombre de Local: Centro
+Dirección: Av. Siempre Viva 742
+Observaciones: Problema: (10:30) - Puerta corredera no abre | Causa aparente: n/a | Ubicación / Sector: Acceso principal | Tipo de activo: Equipo | Solicitante: Otra Persona Ficticia
+Caso (Ticket): 999

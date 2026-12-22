@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -10,7 +11,7 @@ from datetime import time as hora
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -18,11 +19,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import gemini, semillas, servicio
+from . import gemini, levantamiento, seguimiento, semillas, servicio
 from .auth import autenticar, usuario_actual
 from .config import Config
 from .db import Base, crear_fabrica_sesiones, crear_motor
-from .models import Solicitud
+from .models import FotoLevantamiento, Levantamiento, Solicitud
 from .parser import parsear_fecha, parsear_hora
 
 CARPETA = Path(__file__).resolve().parent
@@ -35,6 +36,12 @@ class TextoAviso(BaseModel):
 
 class PedidoCrear(TextoAviso):
     forzar: list[str] = Field(default_factory=list, max_length=50)
+
+
+class PedidoEtapa(BaseModel):
+    ticket: str = Field(min_length=1, max_length=60)
+    etapa: str = Field(min_length=1, max_length=60)
+    nota: str = Field(default="", max_length=500)
 
 
 class PedidoCompletar(BaseModel):
@@ -111,7 +118,9 @@ def create_app(config: Config | None = None) -> FastAPI:
     api = [Depends(usuario_actual), Depends(solo_desde_la_pagina)]
 
     @app.exception_handler(servicio.ErrorGenerador)
-    async def _error_generador(_: Request, err: servicio.ErrorGenerador):
+    @app.exception_handler(seguimiento.ErrorSeguimiento)
+    @app.exception_handler(levantamiento.ErrorLevantamiento)
+    async def _error_legible(_: Request, err: ValueError):
         return JSONResponse({"detail": str(err)}, status_code=400)
 
     # ------------------------------------------------------------- páginas
@@ -162,7 +171,30 @@ def create_app(config: Config | None = None) -> FastAPI:
         if not usuario:
             return RedirectResponse("/login", status_code=303)
         return plantillas.TemplateResponse(
-            request, "index.html", {"usuario": usuario, "con_gemini": bool(config.gemini_api_key)}
+            request,
+            "index.html",
+            {"usuario": usuario, "con_gemini": bool(config.gemini_api_key), "etapas": seguimiento.ETAPAS},
+        )
+
+    @app.get("/levantamiento", response_class=HTMLResponse)
+    def pagina_levantamiento(request: Request):
+        usuario = request.session.get("usuario")
+        if not usuario:
+            return RedirectResponse("/login", status_code=303)
+        return plantillas.TemplateResponse(request, "levantamiento.html", {"usuario": usuario})
+
+    @app.get("/levantamientos/{lev_id}", response_class=HTMLResponse)
+    def ver_levantamiento(request: Request, lev_id: int, s: Session = Depends(sesion_db)):
+        usuario = request.session.get("usuario")
+        if not usuario:
+            return RedirectResponse("/login", status_code=303)
+        lev = s.get(Levantamiento, lev_id)
+        if not lev:
+            raise HTTPException(status_code=404, detail="No existe ese levantamiento.")
+        return plantillas.TemplateResponse(
+            request,
+            "levantamiento_ver.html",
+            {"usuario": usuario, "lev": lev, "detalle": levantamiento.detalle(lev, config.zona_horaria)},
         )
 
     # ----------------------------------------------------------------- API
@@ -218,6 +250,99 @@ def create_app(config: Config | None = None) -> FastAPI:
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
         )
+
+    # ------------------------------------------------------------ seguimiento
+
+    @app.get("/api/seguimiento", dependencies=[Depends(usuario_actual)])
+    def api_seguimiento(filtro: str = "", s: Session = Depends(sesion_db)):
+        return seguimiento.obtener_seguimiento(s, filtro[:60], config.zona_horaria)
+
+    @app.post("/api/seguimiento", dependencies=api)
+    def api_registrar_etapa(
+        pedido: PedidoEtapa, usuario: str = Depends(usuario_actual), s: Session = Depends(sesion_db)
+    ):
+        return seguimiento.registrar_etapa(s, pedido.ticket, pedido.etapa, pedido.nota, usuario, config.zona_horaria)
+
+    # ---------------------------------------------------------- levantamiento
+
+    @app.get("/api/levantamiento/contexto")
+    def api_contexto(usuario: str = Depends(usuario_actual), s: Session = Depends(sesion_db)):
+        return levantamiento.contexto(s, usuario, config.ticket_prefijo)
+
+    @app.get("/api/levantamiento/ticket", dependencies=[Depends(usuario_actual)])
+    def api_consultar_ticket(ticket: str = "", s: Session = Depends(sesion_db)):
+        return levantamiento.consultar_ticket(s, ticket[:80], config.zona_horaria)
+
+    @app.get("/api/levantamiento/recientes", dependencies=[Depends(usuario_actual)])
+    def api_recientes(ticket: str = "", local: str = "", s: Session = Depends(sesion_db)):
+        return levantamiento.casos_recientes(s, ticket[:80], local[:20], config.zona_horaria)
+
+    @app.post("/api/levantamientos", dependencies=api)
+    async def api_guardar_levantamiento(
+        datos: str = Form(..., max_length=100_000),
+        inicio: int | None = Form(None),
+        fotos: list[UploadFile] = File(default_factory=list),
+        descripciones: list[str] = Form(default_factory=list),
+        usuario: str = Depends(usuario_actual),
+        s: Session = Depends(sesion_db),
+    ):
+        try:
+            respuestas = json.loads(datos)
+        except ValueError as err:
+            raise levantamiento.ErrorLevantamiento("Las respuestas no tienen el formato esperado.") from err
+        if len(fotos) > levantamiento.MAX_FOTOS:
+            raise levantamiento.ErrorLevantamiento(f"Son demasiadas fotos: el máximo es {levantamiento.MAX_FOTOS}.")
+        if len(descripciones) != len(fotos):
+            raise levantamiento.ErrorLevantamiento("Cada foto debe llegar con su descripción.")
+        recibidas = [
+            levantamiento.FotoRecibida(await f.read(levantamiento.MAX_BYTES_FOTO + 1), d)
+            for f, d in zip(fotos, descripciones, strict=True)
+        ]
+        return levantamiento.guardar(
+            s, respuestas, recibidas, inicio, usuario, config.zona_horaria, config.fotos_path, config.ticket_prefijo
+        )
+
+    @app.get("/api/levantamientos", dependencies=[Depends(usuario_actual)])
+    def api_listar_levantamientos(ticket: str = "", limite: int = 30, s: Session = Depends(sesion_db)):
+        consulta = select(Levantamiento).order_by(Levantamiento.id.desc()).limit(min(max(limite, 1), 200))
+        if ticket.strip():
+            consulta = consulta.where(Levantamiento.ticket == levantamiento.normalizar_ticket(ticket))
+        return [
+            {
+                "id": x.id,
+                "id_caso": x.id_caso,
+                "creado": x.creado.isoformat(),
+                "ticket": x.ticket,
+                "local": x.local,
+                "tecnico": x.tecnico,
+                "bloque": x.bloque,
+                "resultado": x.resultado,
+                "fotos": len(x.fotos),
+            }
+            for x in s.scalars(consulta)
+        ]
+
+    @app.get("/api/levantamientos/{lev_id}/excel", dependencies=[Depends(usuario_actual)])
+    def api_hoja_caso(lev_id: int, s: Session = Depends(sesion_db)):
+        lev = s.get(Levantamiento, lev_id)
+        if not lev:
+            raise HTTPException(status_code=404, detail="No existe ese levantamiento.")
+        contenido = levantamiento.hoja_caso(s, lev, config.plantilla_path, config.zona_horaria)
+        return Response(
+            content=contenido,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{levantamiento.nombre_hoja_caso(lev)}"'},
+        )
+
+    @app.get("/api/fotos/{foto_id}", dependencies=[Depends(usuario_actual)])
+    def api_foto(foto_id: int, s: Session = Depends(sesion_db)):
+        foto = s.get(FotoLevantamiento, foto_id)
+        if not foto:
+            raise HTTPException(status_code=404, detail="No existe esa foto.")
+        ruta = levantamiento.ruta_foto(config.fotos_path, foto)
+        if not ruta.is_file():
+            raise HTTPException(status_code=404, detail="La foto no está en el disco.")
+        return FileResponse(ruta, media_type=foto.tipo, headers={"Cache-Control": "private, max-age=86400"})
 
     @app.post("/api/imagen", dependencies=api)
     async def api_imagen(foto: UploadFile = File(...)):

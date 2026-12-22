@@ -16,3 +16,33 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest -q
+
+  interfaz:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:////tmp/ui/prueba.db
+      CLAVE_SESION: clave-de-sesion-solo-para-las-pruebas-de-ci
+      ADMIN_USUARIO: admin
+      ADMIN_CLAVE: clave-de-prueba-123
+      PLANTILLA_PATH: /tmp/ui/plantilla.xlsx
+      FOTOS_PATH: /tmp/ui/fotos
+      TICKET_PREFIJO: "7000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: npm install --prefix tests/ui jsdom@26.1.0
+      - name: Levantar la aplicación
+        run: |
+          mkdir -p /tmp/ui
+          uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8765 > /tmp/ui/servidor.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/salud && break; sleep 1; done
+      - run: node tests/ui/e2e.js tests/ui/aviso.txt
+      - if: failure()
+        run: cat /tmp/ui/servidor.log
